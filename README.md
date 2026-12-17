@@ -4,6 +4,10 @@ A Data Structures and Algorithms III academic project that compares two plain-te
 
 ---
 
+Project Live Link - https://text-guard-phi.vercel.app
+
+---
+
 ## 1. Project Introduction
 
 **TextGuard** is a full-stack web application built with **Python Flask** (deployed as a Vercel Python Serverless Function) on the backend and **React.js + Vite + Tailwind CSS** on the frontend, featuring a frosted-glass UI layered over an interactive WebGL2 `GradientASCII` background. All core string-matching algorithms are implemented manually in `api/_core/algorithms.py` without using any third-party suffix array, LCP, or plagiarism detection libraries.
