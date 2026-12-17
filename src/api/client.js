@@ -1,7 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_URL || '';
-
 export async function checkBackendHealth() {
-  const response = await fetch(`${API_BASE}/api/health`);
+  const response = await fetch('/api/health');
   if (!response.ok) {
     throw new Error(`Health check failed with status ${response.status}`);
   }
@@ -15,7 +13,7 @@ export async function analyzeDocuments({
   doc2Name,
   minMatchLength = 4,
 }) {
-  const response = await fetch(`${API_BASE}/api/analyze`, {
+  const response = await fetch('/api/analyze', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

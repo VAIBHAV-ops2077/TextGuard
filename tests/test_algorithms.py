@@ -1,21 +1,21 @@
 """
 Automated unit and integration tests for TextGuard DSA algorithms and API.
 
-Run with:
-    python3 -m unittest test_algorithms.py -v
+Run from repository root with:
+    python3 -m unittest discover -s tests -v
 """
 
 import time
 import unittest
 
-from algorithms import (
+from api._core.algorithms import (
     build_lcp_array,
     build_suffix_array,
     find_cross_document_matches,
     find_longest_repeated_substring,
 )
-from app import app
-from similarity import analyze_documents, calculate_similarity_metrics
+from api._core.similarity import analyze_documents, calculate_similarity_metrics
+from api.index import app
 
 
 def naive_suffix_array(text):

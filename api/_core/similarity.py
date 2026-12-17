@@ -5,7 +5,7 @@ Combines Suffix Array + Kasai LCP cross-document matching with educational
 similarity metrics and document statistics.
 """
 
-from algorithms import (
+from .algorithms import (
     build_lcp_array,
     build_suffix_array,
     find_cross_document_matches,

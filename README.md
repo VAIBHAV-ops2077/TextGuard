@@ -6,7 +6,7 @@ A Data Structures and Algorithms III academic project that compares two plain-te
 
 ## 1. Project Introduction
 
-**TextGuard** is a full-stack web application built with **Python Flask** on the backend and **React.js + Vite + Tailwind CSS** on the frontend, featuring a frosted-glass UI layered over an interactive WebGL2 `GradientASCII` background. All core string-matching algorithms are implemented manually in `backend/algorithms.py` without using any third-party suffix array, LCP, or plagiarism detection libraries.
+**TextGuard** is a full-stack web application built with **Python Flask** (deployed as a Vercel Python Serverless Function) on the backend and **React.js + Vite + Tailwind CSS** on the frontend, featuring a frosted-glass UI layered over an interactive WebGL2 `GradientASCII` background. All core string-matching algorithms are implemented manually in `api/_core/algorithms.py` without using any third-party suffix array, LCP, or plagiarism detection libraries.
 
 ---
 
@@ -115,7 +115,7 @@ Let $N = |\text{doc1}| + |\text{doc2}| + 1$.
 
 ## 9. Test Cases and Expected Outputs
 
-Automated tests are located in `backend/test_algorithms.py` and cover all 10 required scenarios:
+Automated tests are located in `tests/test_algorithms.py` and cover all 10 required scenarios:
 
 | # | Test Case | Expected Behavior |
 | --- | --- | --- |
@@ -130,10 +130,9 @@ Automated tests are located in `backend/test_algorithms.py` and cover all 10 req
 | 9 | Multiple repeated sections | All repeated shared sections and their indices returned |
 | 10 | Large text inputs (~10,000 chars) | Completes in under 3 seconds with exact longest match |
 
-Run tests with:
+Run tests from the repository root with:
 ```bash
-cd backend
-python3 -m unittest test_algorithms.py -v
+python3 -m unittest discover -s tests -v
 ```
 
 ---
@@ -146,42 +145,37 @@ python3 -m unittest test_algorithms.py -v
 
 ### Backend Setup (Flask)
 ```bash
-cd TextGuard/backend
 python3 -m pip install -r requirements.txt
-python3 app.py
+python3 api/index.py
 ```
 The Flask API runs at `http://127.0.0.1:5001`:
 - `GET /api/health` – Backend status check
 - `POST /api/analyze` – Compare `doc1` and `doc2`
 
 ### Frontend Setup (React + Vite)
-Open a second terminal:
+Open a second terminal at the repository root:
 ```bash
-cd TextGuard/frontend
 npm install
 npm run dev
 ```
-Open the URL printed by Vite (typically `http://localhost:5173`). Vite automatically proxies `/api/*` requests to `http://127.0.0.1:5001`.
-
-### Environment Variables
-No API keys or secrets are required. If you host the frontend and backend on separate origins, copy `frontend/.env.example` to `frontend/.env` and set:
-- `VITE_API_URL` – Base URL for API requests (leave blank for same-origin Vercel deployments or Vite's local `/api` proxy).
+Open the URL printed by Vite (typically `http://localhost:5173`). The frontend communicates with `/api/*` using relative URLs, which Vite proxies to `http://127.0.0.1:5001` during local development.
 
 ---
 
-## 11. Deploying to Vercel
+## 11. Deploying to Vercel (Single Project)
 
-This repository is preconfigured to host both the **Vite React frontend** and the **Flask API** together on Vercel:
+This repository is structured so Vercel detects **one** Vite + Python Serverless application and deploys both frontend and backend from a single URL:
 
-- `vercel.json` builds the frontend (`cd frontend && npm install && npm run build`), outputs `frontend/dist`, and rewrites `/api/(.*)` requests to `/api/index.py`.
-- `api/index.py` exposes the Flask `app` from `backend/app.py` as a Python Serverless Function.
-- `requirements.txt` at the repository root provides the Python dependencies (`Flask>=2.3.0`) for Vercel's Python runtime.
+- **Frontend (`/` and `/dist`)**: Vite app at the repository root (`package.json`, `vite.config.js`, `index.html`, `src/`).
+- **Backend (`/api/*`)**: Single Flask Serverless Function at `api/index.py`, with algorithm modules inside `api/_core/` (prefixed with `_` so Vercel treats them as internal modules rather than extra serverless endpoints).
+- **Dependencies**: `requirements.txt` at the repository root installs `Flask>=2.3.0` for the Python runtime; `package.json` installs React/Vite dependencies.
+- **Routing (`vercel.json`)**: Builds `dist/` via `npm run build`, routes `/api/(.*)` to `/api/index.py`, and falls back non-API paths to `/index.html`.
 
 ### Steps to Deploy
-1. Push this repository to GitHub.
-2. Open the [Vercel Dashboard](https://vercel.com/new) and import the `TextGuard` repository.
-3. Keep the **Root Directory** as `./` (the repository root) so Vercel picks up `vercel.json`, `api/index.py`, and `requirements.txt`.
-4. Click **Deploy** — Vercel will build the React app and deploy `/api/health` and `/api/analyze` automatically.
+1. Open the [Vercel Dashboard](https://vercel.com/new) and import `VAIBHAV-ops2077/TextGuard`.
+2. Keep the **Root Directory** as `./` and **Framework Preset** as `Vite`.
+3. No environment variables or API keys are required.
+4. Click **Deploy** — both the React UI and `/api/health` / `/api/analyze` will be live on the same Vercel domain.
 
 ---
 
@@ -190,39 +184,39 @@ This repository is preconfigured to host both the **Vite React frontend** and th
 ```
 TextGuard/
 ├── api/
-│   └── index.py               # Vercel serverless entrypoint for Flask
-├── backend/
-│   ├── app.py
-│   ├── algorithms.py
-│   ├── similarity.py
-│   ├── requirements.txt
-│   └── test_algorithms.py
-├── frontend/
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── client.js
-│   │   ├── components/
-│   │   │   ├── DocumentInputCard.jsx
-│   │   │   ├── GradientASCII.css
-│   │   │   ├── GradientASCII.jsx
-│   │   │   ├── HighlightedDocument.jsx
-│   │   │   ├── Sidebar.jsx
-│   │   │   └── SimilarityGauge.jsx
-│   │   ├── pages/
-│   │   │   ├── AlgorithmsPage.jsx
-│   │   │   ├── DashboardPage.jsx
-│   │   │   └── ResultsPage.jsx
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   ├── postcss.config.js
-│   ├── tailwind.config.js
-│   └── vite.config.js
-├── requirements.txt           # Root Python dependencies for Vercel
-├── vercel.json                # Vercel build & /api rewrite config
+│   ├── _core/
+│   │   ├── __init__.py
+│   │   ├── algorithms.py       # Suffix Array (Prefix Doubling) & Kasai LCP
+│   │   └── similarity.py       # Cross-document similarity pipeline
+│   └── index.py                # Single Flask WSGI serverless entrypoint
+├── src/
+│   ├── api/
+│   │   └── client.js           # Relative /api/* fetch client
+│   ├── components/
+│   │   ├── DocumentInputCard.jsx
+│   │   ├── GradientASCII.css
+│   │   ├── GradientASCII.jsx
+│   │   ├── HighlightedDocument.jsx
+│   │   ├── Sidebar.jsx
+│   │   └── SimilarityGauge.jsx
+│   ├── pages/
+│   │   ├── AlgorithmsPage.jsx
+│   │   ├── DashboardPage.jsx
+│   │   └── ResultsPage.jsx
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── tests/
+│   ├── __init__.py
+│   └── test_algorithms.py      # 20 unit & Flask API integration tests
+├── index.html
+├── package.json
+├── package-lock.json
+├── postcss.config.js
+├── requirements.txt            # Python dependencies for Vercel & local dev
+├── tailwind.config.js
+├── vercel.json                 # Single-deployment build & /api rewrites
+├── vite.config.js
 ├── README.md
 └── .gitignore
 ```
